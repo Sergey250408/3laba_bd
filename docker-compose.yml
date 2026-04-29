@@ -1,0 +1,36 @@
+name: task3_postgre_clean
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: task3_postgre_local_clean_5433
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: lab_user
+      POSTGRES_PASSWORD: lab_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_user -d demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  lab:
+    build: .
+    container_name: task3_postgre_lab_clean
+    profiles: ["lab"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.docker
+    command: python lab_postgres_task3_local.py
+
+volumes:
+  postgres_data:
+    name: task3_postgre_clean_pgdata_v3
